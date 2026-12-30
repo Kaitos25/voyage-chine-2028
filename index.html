@@ -239,11 +239,12 @@
         
         <!-- Conteneur transformable pour le zoom et le déplacement -->
         <div id="atlasStage" class="atlas-stage relative w-full max-w-6xl mx-auto flex items-center justify-center">
-          <div id="mapWrapper" class="relative inline-block w-full">
+          <div id="mapWrapper" class="relative inline-block" style="width: min(100%, 101.333vh);">
             <img id="mapImage" 
                  src="China.jpeg" 
                  alt="Atlas illustré de la Chine" 
-                 class="map-blend block w-full h-auto max-h-[76vh] object-contain mx-auto pointer-events-none"
+                 class="map-blend block w-full h-auto mx-auto pointer-events-none"
+                 onload="this.parentElement.style.width = 'min(100%, ' + (76 * this.naturalWidth / this.naturalHeight) + 'vh)'"
                  onerror="handleMapImageError(this)">
             <!-- Conteneur des marqueurs positionnés en % exacts -->
             <div id="markersLayer" class="absolute inset-0"></div>
@@ -513,10 +514,10 @@
         image: 'China.jpeg',
         fallbackImage: 'assets/maps/china.webp',
         destinations: [
-          { id: 'beijing', name: 'Pékin', zh: '北京', x: 69.2, y: 41.1 },
-          { id: 'xian', name: "Xi'an", zh: '西安', x: 58.5, y: 56.8 },
-          { id: 'hongkong', name: 'Hong Kong', zh: '香港', x: 68.1, y: 86.2 }
-        ]
+            { id: 'beijing', name: 'Pékin', zh: '北京', x: 69.2, y: 41.1 },
+            { id: 'xian', name: "Xi'an", zh: '西安', x: 58.5, y: 56.8 },
+            { id: 'hongkong', name: 'Hong Kong', zh: '香港', x: 68.1, y: 86.2 }
+          ]
       },
       beijing: {
         id: 'beijing',
@@ -971,6 +972,7 @@
           };
           btn.innerHTML = `
             <div class="relative flex flex-col items-center">
+            <span> class="absolute top-full left-1/2 -translate-x-1/2"></span>
               <span class="marker-ring"></span>
               <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-cinabre border-2 border-ivoire shadow-md transition-transform group-hover:scale-125"></span>
               <span class="mt-1 px-2 py-0.5 rounded bg-ivoire/90 border border-or/40 shadow-sm whitespace-nowrap transition-colors group-hover:border-cinabre">
