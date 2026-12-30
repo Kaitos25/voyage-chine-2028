@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Voyage en Chine — Avril 2028 | Sur les traces des maîtres du Wing Chun</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Polices Google Fonts élégantes inspirées de l'atlas traditionnel et de la calligraphie -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivoire: '#F4EFE3',
+            encre: '#292824',
+            cinabre: '#A12D32',
+            jade: '#526F62',
+            or: '#B39A65',
+            papier: '#EAE3D2'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            chinese: ['"Noto Serif SC"', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Texture papier de riz très subtile */
+    body {
+      background-color: #F4EFE3;
+      color: #292824;
+      background-image: 
+        radial-gradient(rgba(179, 154, 101, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(41, 40, 36, 0.03) 1px, transparent 0);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      overflow-x: hidden;
+    }
+
+    /* Sceau chinois traditionnel */
+    .chinese-seal {
+      border: 1.5px solid #A12D32;
+      color: #A12D32;
+      font-family: 'Noto Serif SC', serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 1px rgba(161, 45, 50, 0.25);
+    }
+
+    /* Animation circulaire discrète des marqueurs */
+    @keyframes pulseRing {
+      0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.75; }
+      70% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+    }
+
+    .marker-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1.5px solid currentColor;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .map-marker:hover .marker-ring,
+    .map-marker:focus-visible .marker-ring {
+      opacity: 1;
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Transition fluide type diffusion d'encre / page d'atlas */
+    .atlas-stage {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .atlas-stage.zooming-out {
+      opacity: 0;
+    }
+
+    .marker-fade-in {
+      animation: markerAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      opacity: 0;
+    }
+
+    @keyframes markerAppear {
+      from { opacity: 0; transform: translate(-50%, -45%) scale(0.88); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* Intégration naturelle de la carte */
+    .map-blend {
+      mix-blend-mode: multiply;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Scrollbar discrète */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4EFE3;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B39A65;
+      border-radius: 3px;
+    }
+
+    /* Effet papier sur la modale */
+    .modal-paper {
+      background-color: #F4EFE3;
+      background-image: linear-gradient(to bottom, rgba(255,255,255,0.45), rgba(234,227,210,0.35));
+      box-shadow: 0 24px 60px rgba(41, 40, 36, 0.22), 0 0 0 1px rgba(179, 154, 101, 0.35);
+    }
+
+    /* Mode édition : curseur de déplacement */
+    .edit-mode-active .map-marker {
+      cursor: grab !important;
+    }
+    .edit-mode-active .map-marker:active {
+      cursor: grabbing !important;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- BARRE DE NAVIGATION DISCRÈTE -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-ivoire/90 backdrop-blur-sm border-b border-or/30 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Identité -->
+      <button onclick="switchSection('map'); returnToChina();" class="flex items-center gap-2.5 text-left group shrink-0">
+        <span class="chinese-seal w-7 h-7 sm:w-8 sm:h-8 text-[11px] sm:text-xs font-bold tracking-tighter">詠春</span>
+        <div class="leading-tight">
+          <div class="font-serif font-bold text-base sm:text-lg tracking-wide text-encre group-hover:text-cinabre transition-colors">
+            Voyage en Chine
+          </div>
+          <div class="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-or font-medium">
+            Avril 2028
+          </div>
+        </div>
+      </button>
+
+      <!-- Navigation principale (Desktop) -->
+      <nav class="hidden md:flex items-center gap-6 text-xs uppercase tracking-[0.14em] font-medium text-encre/80">
+        <button data-nav="map" onclick="switchSection('map')" class="nav-btn py-1 border-b-2 border-cinabre text-cinabre transition-colors">
+          Carte interactive
+        </button>
+        <button data-nav="program" onclick="switchSection('program')" class="nav-btn py-1 border-b-2 border-transparent hover:text-cinabre transition-colors">
+          Programme
+        </button>
+        <button data-nav="masters" onclick="switchSection('masters')" class="nav-btn py-1 border-b-2 border-transparent hover:text-cinabre transition-colors">
+          Sur les traces des maîtres
+        </button>
+        <button data-nav="practical" onclick="switchSection('practical')" class="nav-btn py-1 border-b-2 border-transparent hover:text-cinabre transition-colors">
+          Informations pratiques
+        </button>
+      </nav>
+
+      <!-- Bouton Menu Mobile -->
+      <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded border border-or/40 text-encre hover:bg-papier/60" aria-label="Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Menu Mobile déroulant -->
+    <div id="mobileMenu" class="hidden md:hidden bg-ivoire border-b border-or/30 px-4 py-3 space-y-2 text-xs uppercase tracking-[0.14em]">
+      <button onclick="switchSection('map'); toggleMobileMenu()" class="block w-full text-left py-2 border-b border-or/15 font-medium text-cinabre">Carte interactive</button>
+      <button onclick="switchSection('program'); toggleMobileMenu()" class="block w-full text-left py-2 border-b border-or/15 text-encre/85">Programme</button>
+      <button onclick="switchSection('masters'); toggleMobileMenu()" class="block w-full text-left py-2 border-b border-or/15 text-encre/85">Sur les traces des maîtres</button>
+      <button onclick="switchSection('practical'); toggleMobileMenu()" class="block w-full text-left py-2 text-encre/85">Informations pratiques</button>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 pt-14 sm:pt-16 relative flex flex-col">
+
+    <!-- ==========================================
+         SECTION 1 : CARTE INTERACTIVE (ACCUEIL)
+         ========================================== -->
+    <section id="section-map" class="relative w-full flex-1 flex flex-col min-h-[calc(100vh-4rem)] overflow-hidden">
+      
+      <!-- Bandeau de titre discret au-dessus de la carte -->
+      <div class="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 sm:pt-5 pb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-3">
+            <h1 id="mapTitle" class="font-serif text-2xl sm:text-4xl font-bold text-encre tracking-wide">
+              Voyage en Chine <span class="font-chinese text-lg sm:text-2xl text-cinabre/90 font-normal ml-1">中国</span>
+            </h1>
+            <span id="mapDateBadge" class="hidden sm:inline-block text-[11px] uppercase tracking-[0.2em] px-2.5 py-0.5 rounded border border-or/50 text-or bg-ivoire/70">
+              Avril 2028
+            </span>
+          </div>
+          <p id="mapSubtitle" class="font-serif italic text-sm sm:text-lg text-encre/75">
+            Sur les traces des maîtres du Wing Chun.
+          </p>
+        </div>
+
+        <!-- Contrôles contextuels (Retour, Filtre optionnel) -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button id="btnBackChina" onclick="returnToChina()" class="hidden items-center gap-2 px-3.5 py-1.5 rounded border border-encre/25 bg-ivoire/90 hover:border-cinabre hover:text-cinabre text-xs uppercase tracking-[0.14em] transition-all shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Retour à la Chine
+          </button>
+
+          <label id="optionalFilterWrap" class="hidden items-center gap-2 px-3 py-1.5 rounded border border-jade/40 bg-ivoire/90 text-xs text-jade cursor-pointer select-none shadow-sm">
+            <input type="checkbox" id="toggleOptional" checked onchange="renderCurrentMap()" class="accent-jade w-3.5 h-3.5">
+            <span class="font-medium tracking-wide">Visites à envisager</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Zone de la carte interactive (Zoom & Pan fluides) -->
+      <div id="mapViewport" class="relative flex-1 w-full flex items-center justify-center px-2 sm:px-6 pb-4 overflow-hidden touch-none">
+        
+        <!-- Conteneur transformable pour le zoom et le déplacement -->
+        <div id="atlasStage" class="atlas-stage relative w-full max-w-6xl mx-auto flex items-center justify-center">
+          <div id="mapWrapper" class="relative inline-block w-full">
+            <img id="mapImage" 
+                 src="China.jpeg" 
+                 alt="Atlas illustré de la Chine" 
+                 class="map-blend block w-full h-auto max-h-[76vh] object-contain mx-auto pointer-events-none"
+                 onerror="handleMapImageError(this)">
+            <!-- Conteneur des marqueurs positionnés en % exacts -->
+            <div id="markersLayer" class="absolute inset-0"></div>
+          </div>
+        </div>
+
+        <!-- Contrôles de zoom discrets (surtout utiles sur mobile/tablette) -->
+        <div class="absolute bottom-4 right-4 z-20 flex flex-col gap-1.5">
+          <button onclick="adjustZoom(0.25)" class="w-8 h-8 rounded bg-ivoire/90 border border-or/40 text-encre hover:border-cinabre hover:text-cinabre flex items-center justify-center shadow-sm text-sm font-semibold" title="Zoomer">+</button>
+          <button onclick="adjustZoom(-0.25)" class="w-8 h-8 rounded bg-ivoire/90 border border-or/40 text-encre hover:border-cinabre hover:text-cinabre flex items-center justify-center shadow-sm text-sm font-semibold" title="Dézoomer">−</button>
+          <button onclick="resetPanZoom()" class="w-8 h-8 rounded bg-ivoire/90 border border-or/40 text-encre hover:border-cinabre hover:text-cinabre flex items-center justify-center shadow-sm text-[10px] font-medium" title="Réinitialiser">1:1</button>
+        </div>
+
+        <!-- Barre d'outils Mode Édition (masquée par défaut) -->
+        <div id="editToolbar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 bg-encre text-ivoire px-4 py-2.5 rounded-lg shadow-xl border border-or/50 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs">
+          <span class="font-semibold text-or uppercase tracking-wider flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cinabre animate-pulse"></span>
+            Mode Édition
+          </span>
+          <span class="hidden sm:inline text-ivoire/40">|</span>
+          <span id="editHint" class="text-ivoire/80 text-[11px]">Glissez un marqueur pour ajuster sa position</span>
+          <button onclick="addNewMarkerPrompt()" class="px-2.5 py-1 rounded bg-jade hover:bg-jade/90 text-white font-medium transition-colors">+ Ajouter</button>
+          <button onclick="exportDataJSON()" class="px-2.5 py-1 rounded bg-or hover:bg-or/90 text-encre font-semibold transition-colors">Exporter JSON</button>
+          <button onclick="resetLocalChanges()" class="px-2 py-1 rounded border border-ivoire/30 hover:bg-ivoire/10 text-ivoire/80 transition-colors">Réinit.</button>
+          <button onclick="toggleEditMode()" class="px-2 py-1 rounded bg-cinabre hover:bg-cinabre/90 text-white font-medium transition-colors">Fermer</button>
+        </div>
+      </div>
+
+      <!-- Liste alternative compacte pour mobile / accessibilité -->
+      <div id="mobilePlaceList" class="hidden max-w-6xl w-full mx-auto px-4 pb-6">
+        <div class="border-t border-or/30 pt-4">
+          <h3 class="font-serif text-lg font-semibold text-encre mb-3">Lieux sur cette carte</h3>
+          <div id="mobilePlaceListGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 2 : PROGRAMME
+         ========================================== -->
+    <section id="section-program" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="text-center mb-10">
+        <div class="chinese-seal w-10 h-10 text-sm font-bold mb-3">程</div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-encre">Programme du voyage</h2>
+        <p class="font-serif italic text-encre/70 mt-1">Itinéraire indicatif — Avril 2028</p>
+        <div class="w-16 h-px bg-or mx-auto mt-4"></div>
+      </div>
+
+      <div id="programContainer" class="space-y-10"></div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 3 : SUR LES TRACES DES MAÎTRES
+         ========================================== -->
+    <section id="section-masters" class="hidden max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="text-center mb-10">
+        <div class="chinese-seal w-10 h-10 text-sm font-bold mb-3">武</div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-encre">Sur les traces des maîtres</h2>
+        <p class="font-serif italic text-encre/70 mt-1">Histoire, lignées et distinction des traditions martiales</p>
+        <div class="w-16 h-px bg-or mx-auto mt-4"></div>
+      </div>
+
+      <div class="space-y-6">
+        <article class="p-6 sm:p-8 rounded border border-or/35 bg-ivoire/70 shadow-sm">
+          <div class="flex items-baseline justify-between gap-4 mb-3 border-b border-or/20 pb-2">
+            <h3 class="font-serif text-2xl font-bold text-encre">Foshan, berceau martial du Lingnan</h3>
+            <span class="font-chinese text-cinabre text-lg">佛山</span>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed text-encre/85">
+            Située dans la province du Guangdong, Foshan est historiquement reconnue comme l'un des plus grands foyers des arts martiaux du sud de la Chine (Nan Quan). La ville a vu s'épanouir des maîtres légendaires tels que Wong Fei-hung (Hung Gar), Leung Jan et Ip Man (Wing Chun). Le Temple Ancestral de Foshan (Zumiao) abrite aujourd'hui des espaces dédiés à la préservation de cet héritage culturel et martial unique.
+          </p>
+        </article>
+
+        <article class="p-6 sm:p-8 rounded border border-or/35 bg-ivoire/70 shadow-sm">
+          <div class="flex items-baseline justify-between gap-4 mb-3 border-b border-or/20 pb-2">
+            <h3 class="font-serif text-2xl font-bold text-encre">Grand Maître Ip Man (Yip Man)</h3>
+            <span class="font-chinese text-cinabre text-lg">葉問</span>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed text-encre/85">
+            Né à Foshan en 1893, Ip Man fut l'élève de Chan Wah-shun puis de Leung Bik. Après avoir quitté la Chine continentale pour Hong Kong en 1949, il y ouvrit son école et modernisa l'enseignement du Wing Chun. En structurant la transmission des trois formes à mains nues (<em>Siu Nim Tao</em>, <em>Chum Kiu</em>, <em>Biu Jee</em>), du mannequin de bois et des armes traditionnelles, il permit à un art autrefois transmis en petit comité de rayonner dans le monde entier.
+          </p>
+        </article>
+
+        <article class="p-6 sm:p-8 rounded border border-or/35 bg-ivoire/70 shadow-sm">
+          <div class="flex items-baseline justify-between gap-4 mb-3 border-b border-or/20 pb-2">
+            <h3 class="font-serif text-2xl font-bold text-encre">Bruce Lee (Lee Jun-fan)</h3>
+            <span class="font-chinese text-cinabre text-lg">李小龍</span>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed text-encre/85">
+            Élève d'Ip Man à Hong Kong durant son adolescence, Bruce Lee puisa dans les principes de simplicité, d'économie de mouvement et de ligne centrale du Wing Chun les fondations de sa propre démarche martiale. S'il développa plus tard le Jeet Kune Do aux États-Unis, son ancrage hongkongais et son hommage constant à son maître restent indissociables de la diffusion internationale des arts martiaux chinois. Sa statue sur l'Avenue des Stars salue cet héritage culturel.
+          </p>
+        </article>
+
+        <article class="p-6 sm:p-8 rounded border border-jade/40 bg-ivoire/70 shadow-sm">
+          <div class="flex items-baseline justify-between gap-4 mb-3 border-b border-jade/25 pb-2">
+            <h3 class="font-serif text-2xl font-bold text-encre">Le Temple de Shaolin : une tradition distincte</h3>
+            <span class="font-chinese text-jade text-lg">少林寺</span>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed text-encre/85 mb-3">
+            Fondé en 495 sur le mont Song à Dengfeng (province du Henan), le temple de Shaolin est le berceau du bouddhisme Chan (Zen) et d'une tradition martiale multiséculaire du nord de la Chine (Shaolin Quan).
+          </p>
+          <p class="text-sm leading-relaxed text-jade font-medium bg-jade/10 p-3 rounded border-l-2 border-jade">
+            <strong>Note historique importante :</strong> Bien que de nombreuses légendes relient les origines lointaines du Wing Chun à la nonne Ng Mui et à Shaolin, le Wing Chun et le Shaolin Quan constituent deux traditions martiales, géographiques et pédagogiques bien distinctes. Cette étape à Dengfeng permet d'honorer la richesse historique du patrimoine martial chinois dans son ensemble, sans confondre les deux écoles.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 4 : INFORMATIONS PRATIQUES
+         ========================================== -->
+    <section id="section-practical" class="hidden max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="text-center mb-10">
+        <div class="chinese-seal w-10 h-10 text-sm font-bold mb-3">行</div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-encre">Informations pratiques</h2>
+        <p class="font-serif italic text-encre/70 mt-1">Repères pour préparer le départ en avril 2028</p>
+        <div class="w-16 h-px bg-or mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-6 rounded border border-or/35 bg-ivoire/70">
+          <h3 class="font-serif text-xl font-bold text-cinabre mb-2">Climat en avril</h3>
+          <p class="text-sm text-encre/85 leading-relaxed">
+            Avril offre un printemps agréable à Pékin et Xi'an (10 °C à 22 °C, parfois venteux). À Hong Kong, Macao et Foshan, le climat est plus doux et humide (20 °C à 26 °C). Prévoir des couches superposables et des chaussures de marche adaptées.
+          </p>
+        </div>
+
+        <div class="p-6 rounded border border-or/35 bg-ivoire/70">
+          <h3 class="font-serif text-xl font-bold text-cinabre mb-2">Monnaie & Paiements</h3>
+          <p class="text-sm text-encre/85 leading-relaxed">
+            En Chine continentale : Yuan chinois (CNY / RMB). À Hong Kong : Dollar de Hong Kong (HKD). À Macao : Pataca (MOP). Les paiements mobiles (Alipay / WeChat Pay liés à une carte internationale) sont désormais la norme en Chine.
+          </p>
+        </div>
+
+        <div class="p-6 rounded border border-or/35 bg-ivoire/70">
+          <h3 class="font-serif text-xl font-bold text-cinabre mb-2">Réservations & Passeport</h3>
+          <p class="text-sm text-encre/85 leading-relaxed">
+            De nombreux sites majeurs (Cité interdite, Armée de terre cuite, Temple du Ciel) exigent une réservation nominative préalable avec numéro de passeport. Les conditions de visa et d'exemption pour 2028 seront à confirmer quelques mois avant le départ.
+          </p>
+        </div>
+
+        <div class="p-6 rounded border border-or/35 bg-ivoire/70">
+          <h3 class="font-serif text-xl font-bold text-cinabre mb-2">Avertissement indicatif</h3>
+          <p class="text-sm text-encre/85 leading-relaxed">
+            Toutes les informations tarifaires, horaires et modalités de réservation présentées dans cet atlas sont fournies à titre indicatif pour un voyage prévu en <strong>avril 2028</strong> et devront être reconfirmées avant le départ.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIED DE PAGE DISCRET -->
+  <footer class="border-t border-or/25 bg-ivoire/60 py-3 px-4 sm:px-6 text-[11px] text-encre/60">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span>Voyage en Chine — Avril 2028</span>
+        <span>•</span>
+        <span>Association de Wing Chun</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="italic">Données indicatives — À confirmer avant le départ</span>
+        <button onclick="toggleEditMode()" class="text-encre/40 hover:text-cinabre transition-colors underline decoration-dotted" title="Activer le mode édition des marqueurs (Ctrl+E)">
+          Édition
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       FENÊTRE MODALE DÉTAILLÉE D'UN LIEU
+       ========================================== -->
+  <div id="placeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-6 bg-encre/55 backdrop-blur-[2px]" onclick="if(event.target === this) closePlaceModal()">
+    <div class="modal-paper relative w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-md overflow-y-auto flex flex-col">
+      <!-- En-tête de la fiche -->
+      <div class="sticky top-0 z-10 bg-ivoire/95 backdrop-blur-sm border-b border-or/30 px-6 py-4 flex items-start justify-between gap-4">
+        <div>
+          <div id="modalBadge" class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] font-semibold mb-1.5"></div>
+          <h2 id="modalTitleFr" class="font-serif text-2xl sm:text-3xl font-bold text-encre leading-tight"></h2>
+          <div id="modalTitleZh" class="font-chinese text-base text-cinabre/90 mt-0.5"></div>
+        </div>
+        <button onclick="closePlaceModal()" class="p-1.5 rounded hover:bg-papier text-encre/70 hover:text-cinabre transition-colors shrink-0" aria-label="Fermer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Corps de la fiche (sans photographie) -->
+      <div id="modalBody" class="px-6 py-5 space-y-5 text-sm text-encre/85 leading-relaxed"></div>
+
+      <!-- Pied de la modale -->
+      <div class="mt-auto border-t border-or/25 bg-papier/40 px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-encre/60">
+        <span id="modalVerifiedDate"></span>
+        <div class="flex items-center gap-3">
+          <button id="modalEditBtn" onclick="openEditPlaceForm()" class="hidden text-cinabre hover:underline font-medium">Modifier cette fiche</button>
+          <a id="modalOfficialLink" href="#" target="_blank" rel="noopener noreferrer" class="text-jade hover:text-cinabre font-medium underline decoration-dotted">Source officielle ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE D'ÉDITION DE FICHE (MODE ÉDITION) -->
+  <div id="editFormModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-encre/65 backdrop-blur-xs">
+    <div class="bg-ivoire border border-or/50 rounded-md shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-or/30 pb-2">
+        <h3 class="font-serif text-xl font-bold text-encre">Modifier le marqueur</h3>
+        <button onclick="closeEditFormModal()" class="text-encre/60 hover:text-cinabre">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium mb-1">Nom français</label>
+          <input id="ef_name" type="text" class="w-full px-3 py-1.5 rounded border border-or/40 bg-white/80">
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Nom chinois</label>
+          <input id="ef_zh" type="text" class="w-full px-3 py-1.5 rounded border border-or/40 bg-white/80">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Position X (%)</label>
+            <input id="ef_x" type="number" step="0.1" class="w-full px-3 py-1.5 rounded border border-or/40 bg-white/80">
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Position Y (%)</label>
+            <input id="ef_y" type="number" step="0.1" class="w-full px-3 py-1.5 rounded border border-or/40 bg-white/80">
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Statut</label>
+          <select id="ef_status" class="w-full px-3 py-1.5 rounded border border-or/40 bg-white/80">
+            <option value="confirmed">Visite confirmée</option>
+            <option value="excursion">Excursion régionale</option>
+            <option value="optional">Visite à envisager</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Description</label>
+          <textarea id="ef_desc" rows="3" class="w-full px-3 py-1.5 rounded border border-or/40 bg-white/80"></textarea>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Lien avec les arts martiaux</label>
+          <textarea id="ef_martial" rows="2" class="w-full px-3 py-1.5 rounded border border-or/40 bg-white/80"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-3 border-t border-or/30">
+        <button onclick="deleteCurrentMarker()" class="px-3 py-1.5 rounded text-xs text-cinabre hover:bg-cinabre/10 font-medium">Supprimer</button>
+        <div class="flex gap-2">
+          <button onclick="closeEditFormModal()" class="px-3 py-1.5 rounded border border-or/40 text-xs">Annuler</button>
+          <button onclick="saveEditForm()" class="px-4 py-1.5 rounded bg-cinabre text-white text-xs font-medium hover:bg-cinabre/90">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT PRINCIPAL (DONNÉES + LOGIQUE + INTERACTIONS) -->
+  <script>
+    // =========================================================================
+    // 1. DONNÉES CENTRALISÉES DU VOYAGE (Modifiables & Exportables en JSON)
+    // =========================================================================
+    const DEFAULT_ATLAS_DATA = {
+      china: {
+        id: 'china',
+        name: 'Voyage en Chine',
+        zh: '中国',
+        subtitle: 'Sur les traces des maîtres du Wing Chun.',
+        image: 'China.jpeg',
+        fallbackImage: 'assets/maps/china.webp',
+        destinations: [
+          { id: 'beijing', name: 'Pékin', zh: '北京', x: 69.2, y: 41.1 },
+          { id: 'xian', name: "Xi'an", zh: '西安', x: 58.5, y: 56.8 },
+          { id: 'hongkong', name: 'Hong Kong', zh: '香港', x: 68.1, y: 86.2 }
+        ]
+      },
+      beijing: {
+        id: 'beijing',
+        name: 'Pékin',
+        zh: '北京',
+        subtitle: 'Capitale impériale et merveilles du Nord',
+        image: 'Pekin.jpeg',
+        fallbackImage: 'assets/maps/beijing.webp',
+        places: [
+          {
+            id: 'bj-wall',
+            name: 'Grande Muraille de Chine',
+            zh: '万里长城',
+            x: 84.5, y: 26.5,
+            status: 'confirmed',
+            description: 'Immense fortification militaire serpentant sur les crêtes montagneuses au nord de Pékin. Les sections de Mutianyu ou Badaling offrent des panoramas saisissants.',
+            history: 'Édifiée à partir du IIIe siècle av. J.-C. sous la dynastie Qin et largement reconstruite sous la dynastie Ming (XIVe–XVIIe siècles).',
+            culture: 'Symbole universel de la persévérance et de la civilisation chinoise, inscrite au patrimoine mondial de l’UNESCO.',
+            martial: 'Lieu d’inspiration pour la discipline, l’endurance et l’ancrage en extérieur.',
+            hours: 'À confirmer selon la section (généralement 07h30–17h30 en avril)',
+            priceLocal: '40–60 CNY (hors téléphérique)',
+            priceEur: '≈ 5–8 €',
+            duration: 'Demi-journée à une journée',
+            transport: 'Bus touristique, car privé de l’association ou train rapide (Badaling).',
+            tips: 'Privilégier un départ tôt le matin pour éviter l’affluence et emporter de bonnes chaussures de marche.',
+            booking: 'Réservation recommandée en ligne avec passeport.',
+            officialUrl: 'https://www.mutianyugreatwall.com/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'bj-forbidden',
+            name: 'Cité interdite',
+            zh: '故宫',
+            x: 50.2, y: 55.8,
+            status: 'confirmed',
+            description: 'Le plus vaste complexe palatial ancien au monde, résidence des empereurs des dynasties Ming et Qing pendant près de cinq siècles.',
+            history: 'Construite entre 1406 et 1420 sous l’empereur Yongle, elle compte près de 980 bâtiments organisés selon un axe nord-sud strict.',
+            culture: 'Chef-d’œuvre de l’architecture impériale chinoise, incarnant la cosmologie traditionnelle et l’équilibre des espaces.',
+            martial: 'Témoin de la garde impériale et du contexte historique des arts martiaux classiques.',
+            hours: '08h30–17h00 (fermée le lundi)',
+            priceLocal: '60 CNY (haute saison d’avril)',
+            priceEur: '≈ 8 €',
+            duration: '3 à 4 heures',
+            transport: 'Métro ligne 1 (Tian’anmen East/West).',
+            tips: 'Passeport obligatoire pour l’entrée. Prévoir un contrôle de sécurité.',
+            booking: 'Réservation nominative indispensable 7 jours à l’avance.',
+            officialUrl: 'https://en.dpm.org.cn/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'bj-summer',
+            name: "Palais d'Été",
+            zh: '颐和园',
+            x: 15.2, y: 31.5,
+            status: 'confirmed',
+            description: 'Ensemble harmonieux de pavillons, de ponts et de jardins entourant le lac Kunming, dominé par la colline de la Longévité.',
+            history: 'Aménagé au XVIIIe siècle sous Qianlong puis restauré par l’impératrice Cixi à la fin du XIXe siècle.',
+            culture: 'Chef-d’œuvre de l’art des jardins paysagers chinois, alliant nature et architecture.',
+            martial: 'Cadre paisible idéal pour une pratique matinale de Qi Gong ou de formes lentes.',
+            hours: '06h00–19h00 (palais intérieurs : 08h00–17h30)',
+            priceLocal: '30 CNY (entrée parc) / 60 CNY (billet combiné)',
+            priceEur: '≈ 4–8 €',
+            duration: '2h30 à 3h30',
+            transport: 'Métro ligne 4 (Beigongmen).',
+            tips: 'Possibilité de traverser le lac Kunming en bateau traditionnel.',
+            booking: 'Recommandée en haute saison.',
+            officialUrl: 'https://www.summerpalace-china.com/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'bj-heaven',
+            name: 'Temple du Ciel',
+            zh: '天坛',
+            x: 64.5, y: 78.5,
+            status: 'confirmed',
+            description: 'Célèbre complexe impérial où les empereurs venaient prier pour de bonnes récoltes sous la célèbre salle circulaire au toit bleu.',
+            history: 'Construit en 1420, en même temps que la Cité interdite.',
+            culture: 'Représente le lien symbolique entre la Terre (carrée) et le Ciel (rond).',
+            martial: 'Lieu emblématique où les habitants pratiquent chaque matin le Tai Chi, le Qi Gong et les arts martiaux traditionnels.',
+            hours: '06h00–21h00 (monuments : 08h00–17h30)',
+            priceLocal: '15 CNY (parc) / 34 CNY (billet combiné)',
+            priceEur: '≈ 2–4,50 €',
+            duration: '2 heures',
+            transport: 'Métro ligne 5 (Tiantandongmen).',
+            tips: 'Arriver tôt pour observer les pratiques matinales des locaux.',
+            booking: 'Recommandée pour le billet combiné.',
+            officialUrl: 'http://www.tiantanpark.com/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'bj-hutongs',
+            name: 'Hutongs',
+            zh: '胡同',
+            x: 52.0, y: 36.5,
+            status: 'confirmed',
+            description: 'Ruelles traditionnelles bordées de maisons à cour carrée (Siheyuan), cœur historique et vivant du vieux Pékin.',
+            history: 'Leur tracé remonte à la dynastie Yuan (XIIIe siècle).',
+            culture: 'Préservation de la vie de quartier pékinoise, des échoppes artisanales et des maisons anciennes.',
+            martial: 'Aucun lien direct avec le Wing Chun, mais immersion dans l’atmosphère du Pékin traditionnel.',
+            hours: 'Accès libre toute la journée',
+            priceLocal: 'Gratuit',
+            priceEur: '0 €',
+            duration: '1h30 à 2h30',
+            transport: 'À pied depuis la Tour de la Cloche et du Tambour (métro ligne 8, Shichahai).',
+            tips: 'Respecter la tranquillité des résidents dans les ruelles résidentielles.',
+            booking: 'Non nécessaire.',
+            officialUrl: 'https://english.visitbeijing.com.cn/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'bj-jingshan',
+            name: 'Parc Jingshan',
+            zh: '景山公园',
+            x: 60.5, y: 44.2,
+            status: 'optional',
+            description: 'Colline artificielle située juste au nord de la Cité interdite, offrant le plus beau panorama sur les toits dorés du palais.',
+            history: 'Créée avec la terre excavée des douves de la Cité interdite.',
+            culture: 'Point culminant historique de l’axe central de Pékin.',
+            martial: 'Pratique fréquente d’arts martiaux et de calligraphie à l’eau dans les allées.',
+            hours: '06h00–21h00',
+            priceLocal: '2 CNY (tarif standard)',
+            priceEur: '≈ 0,30 €',
+            duration: '45 min à 1h',
+            transport: 'À pied à la sortie nord de la Cité interdite.',
+            tips: 'Idéal en fin d’après-midi pour la lumière douce sur les toits.',
+            booking: 'Non nécessaire en général.',
+            officialUrl: 'https://english.visitbeijing.com.cn/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'bj-lama',
+            name: 'Temple des Lamas',
+            zh: '雍和宫',
+            x: 70.0, y: 36.2,
+            status: 'optional',
+            description: 'Grand monastère bouddhiste tibétain (Yonghegong) renommé pour ses pavillons richement ornés et son Bouddha géant en bois de santal.',
+            history: 'Ancienne résidence princière convertie en temple en 1744.',
+            culture: 'Lieu spirituel majeur de Pékin.',
+            martial: 'À confirmer / patrimoine spirituel sans lien direct avec le Wing Chun.',
+            hours: '09h00–16h30',
+            priceLocal: '25 CNY',
+            priceEur: '≈ 3,20 €',
+            duration: '1h30',
+            transport: 'Métro lignes 2 et 5 (Yonghegong).',
+            tips: 'Position à ajuster finement via le mode édition.',
+            booking: 'Réservation conseillée en ligne.',
+            officialUrl: 'http://www.yonghegong.cn/',
+            verified: 'Avril 2026 (indicatif)'
+          }
+        ]
+      },
+      xian: {
+        id: 'xian',
+        name: "Xi'an",
+        zh: '西安',
+        subtitle: 'Ancienne capitale de la Route de la Soie',
+        image: 'Xian.jpeg',
+        fallbackImage: 'assets/maps/xian.webp',
+        places: [
+          {
+            id: 'xa-terracotta',
+            name: 'Armée de terre cuite',
+            zh: '兵马俑',
+            x: 68.5, y: 74.5,
+            status: 'confirmed',
+            description: 'Plus de 8 000 statues grandeur nature de guerriers, de chevaux et de chars gardant le mausolée du premier empereur Qin Shi Huang.',
+            history: 'Réalisée au IIIe siècle av. J.-C. et redécouverte en 1974 par des agriculteurs locaux.',
+            culture: 'L’une des plus grandes découvertes archéologiques du XXe siècle.',
+            martial: 'Témoignage unique de l’armement, des postures et de la stratégie militaire de la Chine ancienne.',
+            hours: '08h30–17h00',
+            priceLocal: '120 CNY',
+            priceEur: '≈ 15,50 €',
+            duration: '3 à 4 heures',
+            transport: 'Bus touristique ou navette privée depuis le centre de Xi’an (environ 1h).',
+            tips: 'Commencer la visite par la fosse 3, puis la 2, et terminer par la monumentale fosse 1.',
+            booking: 'Réservation nominative obligatoire avec passeport.',
+            officialUrl: 'http://www.bmy.com.cn/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'xa-huashan',
+            name: 'Mont Hua (Huashan)',
+            zh: '华山',
+            x: 74.2, y: 39.2,
+            status: 'confirmed',
+            description: 'L’une des cinq montagnes sacrées taoïstes de Chine, célèbre pour ses falaises abruptes de granit et ses sentiers vertigineux.',
+            history: 'Haut lieu de spiritualité taoïste et de pèlerinage depuis des millénaires.',
+            culture: 'Symbole de grandeur naturelle et de dépassement de soi.',
+            martial: 'Associé à l’imaginaire des romans de Wuxia et à la recherche de maîtrise mentale.',
+            hours: 'Accès téléphérique généralement 07h00–17h00',
+            priceLocal: '160 CNY (entrée) + téléphériques en supplément',
+            priceEur: '≈ 21 € (hors téléphériques)',
+            duration: 'Journée complète',
+            transport: 'Train à grande vitesse depuis Xi’an North jusqu’à Huashan North (environ 35 min).',
+            tips: 'Prévoir des gants légers, de l’eau et vérifier la météo avant l’ascension.',
+            booking: 'Recommandée.',
+            officialUrl: 'http://www.chinahuashan.com/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'xa-shaolin',
+            name: 'Temple de Shaolin (Excursion Dengfeng)',
+            zh: '少林寺',
+            x: 90.0, y: 27.5,
+            status: 'excursion',
+            description: 'Excursion régionale distincte de Xi’an : le monastère de Shaolin se trouve à Dengfeng, dans la province du Henan. Il abrite la célèbre Forêt des Pagodes.',
+            history: 'Fondé en 495 sous la dynastie des Wei du Nord, berceau du bouddhisme Chan.',
+            culture: 'Haut lieu du patrimoine spirituel et martial chinois.',
+            martial: 'Tradition du Shaolin Quan (nord de la Chine), distincte de l’école et de la pédagogie du Wing Chun.',
+            hours: '07h30–17h30',
+            priceLocal: '80 CNY',
+            priceEur: '≈ 10,50 €',
+            duration: 'Journée complète (avec trajet)',
+            transport: 'Train rapide Xi’an → Zhengzhou / Luoyang puis route vers Dengfeng.',
+            tips: 'Ne pas manquer la Forêt des Pagodes située à proximité du temple principal.',
+            booking: 'Conseillée.',
+            officialUrl: 'https://www.shaolin.org.cn/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'xa-walls',
+            name: "Remparts de Xi'an",
+            zh: '西安城墙',
+            x: 35.0, y: 51.5,
+            status: 'optional',
+            description: 'L’une des fortifications urbaines les plus anciennes et les mieux préservées de Chine (13,7 km de périmètre).',
+            history: 'Rebâtis au XIVe siècle sous la dynastie Ming sur les bases de la capitale Tang.',
+            culture: 'Possibilité de faire le tour à vélo au sommet des murailles.',
+            martial: 'Aucun lien direct avec le Wing Chun.',
+            hours: '08h00–22h00 (selon les portes)',
+            priceLocal: '54 CNY (location de vélo en sus)',
+            priceEur: '≈ 7 €',
+            duration: '2 heures',
+            transport: 'Métro ligne 2 (Yongningmen / Porte Sud).',
+            tips: 'Très agréable en fin de journée pour admirer la ville illuminée.',
+            booking: 'Recommandée.',
+            officialUrl: 'http://www.xacitywall.com/',
+            verified: 'Avril 2026 (indicatif)'
+          }
+        ]
+      },
+      hongkong: {
+        id: 'hongkong',
+        name: 'Hong Kong & région',
+        zh: '香港',
+        subtitle: 'Terre du Wing Chun moderne et de la baie des Perles',
+        image: 'HongKong.jpeg',
+        fallbackImage: 'assets/maps/hongkong.webp',
+        places: [
+          {
+            id: 'hk-foshan',
+            name: 'Foshan — Temple ancestral & Musée Ip Man (Excursion)',
+            zh: '佛山祖庙 · 叶问堂',
+            x: 24.5, y: 24.5,
+            status: 'excursion',
+            description: 'Excursion régionale incontournable au cœur du berceau du Wing Chun. Le Temple Ancestral (Zumiao) abrite le hall commémoratif dédié au Grand Maître Ip Man.',
+            history: 'Le temple remonte à la dynastie Song (XIe siècle). Le hall Ip Man célèbre l’histoire et la lignée du maître de Foshan.',
+            culture: 'Haut lieu du patrimoine Lingnan, de l’opéra cantonais et des arts martiaux du Sud.',
+            martial: 'Étape centrale du voyage : découverte du contexte historique d’Ip Man et de la tradition de Foshan.',
+            hours: '08h30–18h00',
+            priceLocal: '20 CNY',
+            priceEur: '≈ 2,60 €',
+            duration: 'Demi-journée (avec Lingnan Tiandi à pied)',
+            transport: 'Train rapide depuis Hong Kong West Kowloon → Guangzhou South / Foshan, ou car privé.',
+            tips: 'Prévoir la visite du musée commémoratif de Wong Fei-hung dans le même complexe.',
+            booking: 'À confirmer pour les groupes.',
+            officialUrl: 'http://www.fszumiao.com/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'hk-macao',
+            name: 'Macao (Excursion)',
+            zh: '澳门',
+            x: 29.5, y: 63.5,
+            status: 'excursion',
+            description: 'Excursion régionale de l’autre côté de l’estuaire de la rivière des Perles, célèbre pour son centre historique classé à l’UNESCO et les ruines de Saint-Paul.',
+            history: 'Ancien comptoir portugais fondé au XVIe siècle, lieu unique de rencontre entre Orient et Occident.',
+            culture: 'Architecture coloniale, temples chinois et gastronomie macanaise.',
+            martial: 'Patrimoine historique et culturel complémentaire.',
+            hours: 'Accès libre au centre historique',
+            priceLocal: 'Gratuit (hors ferry/pont)',
+            priceEur: '0 €',
+            duration: 'Journée complète',
+            transport: 'Ferry rapide (environ 1h) ou bus par le pont Hong Kong–Zhuhai–Macao.',
+            tips: 'Passeport obligatoire (contrôle d’immigration).',
+            booking: 'Billets de ferry/bus recommandés à l’avance.',
+            officialUrl: 'https://www.macaotourism.gov.mo/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'hk-brucelee',
+            name: 'Statue de Bruce Lee — Avenue des Stars',
+            zh: '李小龙铜像 · 星光大道',
+            x: 75.5, y: 66.5,
+            status: 'confirmed',
+            description: 'Sculpture en bronze rendant hommage à Bruce Lee, située sur la promenade de Tsim Sha Tsui face à la skyline de Victoria Harbour.',
+            history: 'Érigée en 2005 à l’occasion du 65e anniversaire de la naissance de l’acteur et artiste martial.',
+            culture: 'Icône majeure du cinéma et de la culture hongkongaise.',
+            martial: 'Hommage direct à l’élève le plus célèbre d’Ip Man et au rayonnement mondial des arts martiaux chinois.',
+            hours: 'Accès libre 24h/24',
+            priceLocal: 'Gratuit',
+            priceEur: '0 €',
+            duration: '45 min à 1h',
+            transport: 'Métro MTR (Tsim Sha Tsui / East Tsim Sha Tsui).',
+            tips: 'Magnifique au coucher du soleil ou pendant le spectacle lumineux de la baie à 20h.',
+            booking: 'Non nécessaire.',
+            officialUrl: 'https://www.avenueofstars.com.hk/',
+            verified: 'Avril 2026 (indicatif)'
+          },
+          {
+            id: 'hk-peak',
+            name: 'Victoria Peak',
+            zh: '太平山顶',
+            x: 72.5, y: 76.5,
+            status: 'optional',
+            description: 'Point culminant de l’île de Hong Kong offrant une vue panoramique spectaculaire sur Victoria Harbour et Kowloon.',
+            history: 'Accessible depuis 1888 grâce au célèbre funiculaire Peak Tram.',
+            culture: 'Panorama emblématique de Hong Kong.',
+            martial: 'À confirmer / étape panoramique.',
+            hours: 'Peak Tram : 07h30–23h00',
+            priceLocal: 'À confirmer (≈ 88–148 HKD A/R selon formule)',
+            priceEur: '≈ 10–17 €',
+            duration: '2 heures',
+            transport: 'Peak Tram depuis Central ou bus 15.',
+            tips: 'Position à ajuster finement via le mode édition.',
+            booking: 'Recommandée pour éviter la file d’attente.',
+            officialUrl: 'https://www.thepeak.com.hk/',
+            verified: 'Avril 2026 (indicatif)'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. ÉTAT DE L'APPLICATION
+    // =========================================================================
+    let atlasData = loadAtlasData();
+    let currentView = 'china'; // 'china' | 'beijing' | 'xian' | 'hongkong'
+    let currentPlaceId = null;
+    let isEditMode = false;
+    let zoomLevel = 1;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let draggingMarkerId = null;
+
+    function loadAtlasData() {
+      try {
+        const saved = localStorage.getItem('wingchun_atlas_2028_v1');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Impossible de lire le localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_ATLAS_DATA));
+    }
+
+    function saveAtlasData() {
+      try {
+        localStorage.setItem('wingchun_atlas_2028_v1', JSON.stringify(atlasData));
+      } catch (e) {
+        console.warn('Sauvegarde locale impossible:', e);
+      }
+    }
+
+    function handleMapImageError(img) {
+      const viewObj = atlasData[currentView];
+      if (viewObj && viewObj.fallbackImage && !img.dataset.triedFallback) {
+        img.dataset.triedFallback = '1';
+        img.src = viewObj.fallbackImage;
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION ENTRE SECTIONS
+    // =========================================================================
+    function switchSection(sectionId) {
+      ['map', 'program', 'masters', 'practical'].forEach(id => {
+        const sec = document.getElementById('section-' + id);
+        if (sec) sec.classList.toggle('hidden', id !== sectionId);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === sectionId;
+        btn.classList.toggle('border-cinabre', active);
+        btn.classList.toggle('text-cinabre', active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+      if (sectionId === 'program') renderProgramSection();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 4. RENDU DES CARTES ET DES MARQUEURS
+    // =========================================================================
+    function renderCurrentMap() {
+      const view = atlasData[currentView];
+      const mapImg = document.getElementById('mapImage');
+      const markersLayer = document.getElementById('markersLayer');
+      const titleEl = document.getElementById('mapTitle');
+      const subtitleEl = document.getElementById('mapSubtitle');
+      const backBtn = document.getElementById('btnBackChina');
+      const optFilter = document.getElementById('optionalFilterWrap');
+      const dateBadge = document.getElementById('mapDateBadge');
+      const mobileList = document.getElementById('mobilePlaceList');
+      const mobileGrid = document.getElementById('mobilePlaceListGrid');
+
+      // Mise à jour des textes d'en-tête
+      titleEl.innerHTML = `${view.name} <span class="font-chinese text-lg sm:text-2xl text-cinabre/90 font-normal ml-1">${view.zh}</span>`;
+      subtitleEl.textContent = view.subtitle;
+
+      if (currentView === 'china') {
+        backBtn.classList.add('hidden');
+        backBtn.classList.remove('inline-flex');
+        optFilter.classList.add('hidden');
+        optFilter.classList.remove('inline-flex');
+        dateBadge.classList.remove('hidden');
+        mobileList.classList.add('hidden');
+      } else {
+        backBtn.classList.remove('hidden');
+        backBtn.classList.add('inline-flex');
+        optFilter.classList.remove('hidden');
+        optFilter.classList.add('inline-flex');
+        dateBadge.classList.add('hidden');
+        mobileList.classList.remove('hidden');
+      }
+
+      // Changement de l'illustration
+      mapImg.dataset.triedFallback = '';
+      mapImg.src = view.image;
+      mapImg.alt = `Carte illustrée : ${view.name}`;
+
+      // Rendu des marqueurs
+      markersLayer.innerHTML = '';
+      mobileGrid.innerHTML = '';
+
+      if (currentView === 'china') {
+        view.destinations.forEach((dest, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'map-marker marker-fade-in absolute -translate-x-1/2 -translate-y-1/2 z-10 group focus:outline-none text-cinabre';
+          btn.style.left = `${dest.x}%`;
+          btn.style.top = `${dest.y}%`;
+          btn.style.animationDelay = `${idx * 100}ms`;
+          btn.onclick = (e) => {
+            if (isEditMode) return;
+            e.stopPropagation();
+            transitionToRegion(dest.id, dest.x, dest.y);
+          };
+          btn.innerHTML = `
+            <div class="relative flex flex-col items-center">
+              <span class="marker-ring"></span>
+              <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-cinabre border-2 border-ivoire shadow-md transition-transform group-hover:scale-125"></span>
+              <span class="mt-1 px-2 py-0.5 rounded bg-ivoire/90 border border-or/40 shadow-sm whitespace-nowrap transition-colors group-hover:border-cinabre">
+                <span class="font-serif font-bold text-xs sm:text-sm text-encre">${dest.name}</span>
+                <span class="font-chinese text-[10px] text-cinabre ml-1">${dest.zh}</span>
+              </span>
+            </div>
+          `;
+          markersLayer.appendChild(btn);
+        });
+      } else {
+        const showOptional = document.getElementById('toggleOptional').checked;
+        view.places.forEach((place, idx) => {
+          if (place.status === 'optional' && !showOptional) return;
+
+          const isOptional = place.status === 'optional';
+          const isExcursion = place.status === 'excursion';
+          const colorClass = isOptional ? 'text-jade' : 'text-cinabre';
+          const dotBg = isOptional ? 'bg-jade' : 'bg-cinabre';
+          const borderCol = isOptional ? 'border-jade/50' : (isExcursion ? 'border-or' : 'border-cinabre/40');
+
+          const el = document.createElement('button');
+          el.className = `map-marker marker-fade-in absolute -translate-x-1/2 -translate-y-1/2 z-10 group focus:outline-none ${colorClass}`;
+          el.style.left = `${place.x}%`;
+          el.style.top = `${place.y}%`;
+          el.style.animationDelay = `${idx * 85}ms`;
+          el.dataset.placeId = place.id;
+
+          // Gestion glisser-déposer en mode édition
+          el.addEventListener('pointerdown', (e) => {
+            if (!isEditMode) return;
+            e.stopPropagation();
+            draggingMarkerId = place.id;
+            el.setPointerCapture(e.pointerId);
+          });
+          el.addEventListener('pointermove', (e) => {
+            if (!isEditMode || draggingMarkerId !== place.id) return;
+            const wrapper = document.getElementById('mapWrapper').getBoundingClientRect();
+            const nx = Math.max(2, Math.min(98, ((e.clientX - wrapper.left) / wrapper.width) * 100));
+            const ny = Math.max(2, Math.min(98, ((e.clientY - wrapper.top) / wrapper.height) * 100));
+            place.x = Math.round(nx * 10) / 10;
+            place.y = Math.round(ny * 10) / 10;
+            el.style.left = `${place.x}%`;
+            el.style.top = `${place.y}%`;
+          });
+          el.addEventListener('pointerup', (e) => {
+            if (draggingMarkerId === place.id) {
+              draggingMarkerId = null;
+              saveAtlasData();
+            }
+          });
+          el.addEventListener('click', (e) => {
+            if (isEditMode) {
+              e.stopPropagation();
+              currentPlaceId = place.id;
+              openEditPlaceForm();
+              return;
+            }
+            e.stopPropagation();
+            openPlaceModal(place.id);
+          });
+
+          el.innerHTML = `
+            <div class="relative flex flex-col items-center">
+              <span class="marker-ring"></span>
+              <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full ${dotBg} border-2 border-ivoire shadow-md transition-transform group-hover:scale-125"></span>
+              <span class="mt-1 px-1.5 sm:px-2 py-0.5 rounded bg-ivoire/92 border ${borderCol} shadow-sm whitespace-nowrap max-w-[160px] sm:max-w-[200px] truncate text-[10px] sm:text-xs font-medium text-encre">
+                ${place.name.split('—')[0].trim()}
+              </span>
+            </div>
+          `;
+          markersLayer.appendChild(el);
+
+          // Carte dans la liste alternative
+          const card = document.createElement('button');
+          card.className = 'text-left p-3 rounded border border-or/30 bg-ivoire/80 hover:border-cinabre transition-colors flex items-center justify-between gap-2';
+          card.onclick = () => openPlaceModal(place.id);
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-encre truncate">${place.name}</div>
+              <div class="text-[11px] font-chinese ${colorClass}">${place.zh}</div>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full ${dotBg} shrink-0"></span>
+          `;
+          mobileGrid.appendChild(card);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. TRANSITIONS ENTRE CARTES (ZOOM FLUIDE + FONDU ENCRE)
+    // =========================================================================
+    function transitionToRegion(regionId, originX, originY) {
+      const stage = document.getElementById('atlasStage');
+      stage.style.transformOrigin = `${originX}% ${originY}%`;
+      stage.style.transform = 'scale(2.1)';
+      stage.classList.add('zooming-out');
+
+      setTimeout(() => {
+        currentView = regionId;
+        resetPanZoom();
+        renderCurrentMap();
+        stage.style.transformOrigin = 'center center';
+        stage.style.transform = 'scale(1)';
+        stage.classList.remove('zooming-out');
+      }, 420);
+    }
+
+    function returnToChina() {
+      if (currentView === 'china') return;
+      const stage = document.getElementById('atlasStage');
+      stage.style.transform = 'scale(0.92)';
+      stage.classList.add('zooming-out');
+
+      setTimeout(() => {
+        currentView = 'china';
+        resetPanZoom();
+        renderCurrentMap();
+        stage.style.transform = 'scale(1)';
+        stage.classList.remove('zooming-out');
+      }, 380);
+    }
+
+    // =========================================================================
+    // 6. ZOOM & DÉPLACEMENT (SOURIS & TACTILE)
+    // =========================================================================
+    function applyStageTransform() {
+      const stage = document.getElementById('atlasStage');
+      stage.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+    }
+
+    function adjustZoom(delta) {
+      zoomLevel = Math.max(1, Math.min(3, zoomLevel + delta));
+      if (zoomLevel === 1) { panX = 0; panY = 0; }
+      applyStageTransform();
+    }
+
+    function resetPanZoom() {
+      zoomLevel = 1; panX = 0; panY = 0;
+      applyStageTransform();
+    }
+
+    const viewport = document.getElementById('mapViewport');
+    viewport.addEventListener('pointerdown', (e) => {
+      if (zoomLevel <= 1 || draggingMarkerId) return;
+      isPanning = true;
+      panStartX = e.clientX - panX;
+      panStartY = e.clientY - panY;
+    });
+    viewport.addEventListener('pointermove', (e) => {
+      if (!isPanning) return;
+      panX = e.clientX - panStartX;
+      panY = e.clientY - panStartY;
+      applyStageTransform();
+    });
+    viewport.addEventListener('pointerup', () => { isPanning = false; });
+    viewport.addEventListener('pointercancel', () => { isPanning = false; });
+
+    // =========================================================================
+    // 7. MODALE DÉTAILLÉE D'UN LIEU
+    // =========================================================================
+    function openPlaceModal(placeId) {
+      const view = atlasData[currentView];
+      if (!view || !view.places) return;
+      const place = view.places.find(p => p.id === placeId);
+      if (!place) return;
+      currentPlaceId = placeId;
+
+      const badge = document.getElementById('modalBadge');
+      if (place.status === 'optional') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] font-semibold mb-1.5 text-jade';
+        badge.textContent = '• Visite à envisager (Optionnelle)';
+      } else if (place.status === 'excursion') {
+        badge.className = 'inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] font-semibold mb-1.5 text-or';
+        badge.textContent = '• Excursion régionale';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] font-semibold mb-1.5 text-cinabre';
+        badge.textContent = '• Visite confirmée';
+      }
+
+      document.getElementById('modalTitleFr').textContent = place.name;
+      document.getElementById('modalTitleZh').textContent = place.zh;
+      document.getElementById('modalVerifiedDate').textContent = `Vérifié : ${place.verified || 'À confirmer'} — Tarif/horaires indicatifs pour avril 2028`;
+      document.getElementById('modalOfficialLink').href = place.officialUrl || '#';
+      document.getElementById('modalEditBtn').classList.toggle('hidden', !isEditMode);
+
+      document.getElementById('modalBody').innerHTML = `
+        <p class="font-serif text-base sm:text-lg text-encre leading-relaxed">${place.description}</p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-or/25">
+          <div>
+            <h4 class="text-[11px] uppercase tracking-[0.15em] text-cinabre font-semibold mb-1">Histoire</h4>
+            <p>${place.history || 'À confirmer'}</p>
+          </div>
+          <div>
+            <h4 class="text-[11px] uppercase tracking-[0.15em] text-cinabre font-semibold mb-1">Importance culturelle</h4>
+            <p>${place.culture || 'À confirmer'}</p>
+          </div>
+        </div>
+
+        ${place.martial ? `
+        <div class="p-3.5 rounded bg-jade/10 border-l-2 border-jade">
+          <h4 class="text-[11px] uppercase tracking-[0.15em] text-jade font-semibold mb-1">Lien avec les arts martiaux</h4>
+          <p class="text-encre/90">${place.martial}</p>
+        </div>` : ''}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-or/25 text-xs">
+          <div class="p-2.5 rounded bg-papier/45 border border-or/20">
+            <span class="block text-[10px] uppercase tracking-wider text-or font-semibold">Horaires</span>
+            <span class="font-medium text-encre">${place.hours || 'À confirmer'}</span>
+          </div>
+          <div class="p-2.5 rounded bg-papier/45 border border-or/20">
+            <span class="block text-[10px] uppercase tracking-wider text-or font-semibold">Tarif indicatif</span>
+            <span class="font-medium text-encre">${place.priceLocal || 'À confirmer'} (${place.priceEur || 'À confirmer'})</span>
+          </div>
+          <div class="p-2.5 rounded bg-papier/45 border border-or/20">
+            <span class="block text-[10px] uppercase tracking-wider text-or font-semibold">Durée recommandée</span>
+            <span class="font-medium text-encre">${place.duration || 'À confirmer'}</span>
+          </div>
+          <div class="p-2.5 rounded bg-papier/45 border border-or/20">
+            <span class="block text-[10px] uppercase tracking-wider text-or font-semibold">Transport</span>
+            <span class="font-medium text-encre">${place.transport || 'À confirmer'}</span>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-or/25 text-xs">
+          <p><strong class="text-encre">Conseils pratiques :</strong> ${place.tips || 'À confirmer'}</p>
+          <p><strong class="text-encre">Réservations :</strong> ${place.booking || 'À confirmer'}</p>
+        </div>
+      `;
+
+      document.getElementById('placeModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePlaceModal() {
+      document.getElementById('placeModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // =========================================================================
+    // 8. SECTION PROGRAMME (GÉNÉRATION DYNAMIQUE)
+    // =========================================================================
+    function renderProgramSection() {
+      const container = document.getElementById('programContainer');
+      container.innerHTML = '';
+
+      ['beijing', 'xian', 'hongkong'].forEach(regionKey => {
+        const region = atlasData[regionKey];
+        const block = document.createElement('div');
+        block.className = 'space-y-4';
+
+        const cards = region.places.map(p => {
+          const badgeColor = p.status === 'optional' ? 'text-jade border-jade/40' : (p.status === 'excursion' ? 'text-or border-or/50' : 'text-cinabre border-cinabre/40');
+          const label = p.status === 'optional' ? 'À envisager' : (p.status === 'excursion' ? 'Excursion' : 'Confirmé');
+          return `
+            <button onclick="switchSection('map'); currentView='${regionKey}'; renderCurrentMap(); openPlaceModal('${p.id}');" 
+                    class="text-left p-4 rounded border border-or/30 bg-ivoire/75 hover:border-cinabre transition-all shadow-sm flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded border ${badgeColor} font-semibold">${label}</span>
+                  <span class="font-chinese text-sm text-encre/60">${p.zh}</span>
+                </div>
+                <h4 class="font-serif text-lg font-bold text-encre">${p.name}</h4>
+                <p class="text-xs text-encre/75 line-clamp-2 mt-1">${p.description}</p>
+              </div>
+              <div class="text-[11px] text-cinabre font-medium mt-1">Voir la fiche →</div>
+            </button>
+          `;
+        }).join('');
+
+        block.innerHTML = `
+          <div class="flex items-baseline justify-between border-b border-or/40 pb-2">
+            <h3 class="font-serif text-2xl font-bold text-encre">${region.name} <span class="font-chinese text-cinabre text-lg ml-1">${region.zh}</span></h3>
+            <button onclick="switchSection('map'); currentView='${regionKey}'; renderCurrentMap();" class="text-xs uppercase tracking-widest text-or hover:text-cinabre font-medium">Voir la carte →</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    // =========================================================================
+    // 9. MODE ÉDITION ORGANISATEUR (Glisser-déposer + Export JSON)
+    // =========================================================================
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      document.body.classList.toggle('edit-mode-active', isEditMode);
+      document.getElementById('editToolbar').classList.toggle('hidden', !isEditMode);
+      document.getElementById('modalEditBtn').classList.toggle('hidden', !isEditMode);
+      renderCurrentMap();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        toggleEditMode();
+      }
+      if (e.key === 'Escape') {
+        closePlaceModal();
+        closeEditFormModal();
+      }
+    });
+
+    function openEditPlaceForm() {
+      const view = atlasData[currentView];
+      if (!view || !view.places) return;
+      const place = view.places.find(p => p.id === currentPlaceId);
+      if (!place) return;
+      closePlaceModal();
+      document.getElementById('ef_name').value = place.name;
+      document.getElementById('ef_zh').value = place.zh;
+      document.getElementById('ef_x').value = place.x;
+      document.getElementById('ef_y').value = place.y;
+      document.getElementById('ef_status').value = place.status;
+      document.getElementById('ef_desc').value = place.description;
+      document.getElementById('ef_martial').value = place.martial || '';
+      document.getElementById('editFormModal').classList.remove('hidden');
+    }
+
+    function closeEditFormModal() {
+      document.getElementById('editFormModal').classList.add('hidden');
+    }
+
+    function saveEditForm() {
+      const view = atlasData[currentView];
+      const place = view.places.find(p => p.id === currentPlaceId);
+      if (!place) return;
+      place.name = document.getElementById('ef_name').value.trim();
+      place.zh = document.getElementById('ef_zh').value.trim();
+      place.x = parseFloat(document.getElementById('ef_x').value) || 50;
+      place.y = parseFloat(document.getElementById('ef_y').value) || 50;
+      place.status = document.getElementById('ef_status').value;
+      place.description = document.getElementById('ef_desc').value.trim();
+      place.martial = document.getElementById('ef_martial').value.trim();
+      saveAtlasData();
+      closeEditFormModal();
+      renderCurrentMap();
+    }
+
+    function addNewMarkerPrompt() {
+      if (currentView === 'china') {
+        document.getElementById('editHint').textContent = "Ouvrez d'abord Pékin, Xi'an ou Hong Kong.";
+        return;
+      }
+      const newId = 'custom-' + Date.now();
+      atlasData[currentView].places.push({
+        id: newId,
+        name: 'Nouveau lieu',
+        zh: '新地点',
+        x: 50, y: 50,
+        status: 'optional',
+        description: 'Description à compléter.',
+        hours: 'À confirmer',
+        priceLocal: 'À confirmer',
+        priceEur: 'À confirmer',
+        duration: 'À confirmer',
+        transport: 'À confirmer',
+        tips: 'À confirmer',
+        booking: 'À confirmer',
+        verified: 'À confirmer'
+      });
+      saveAtlasData();
+      renderCurrentMap();
+      currentPlaceId = newId;
+      openEditPlaceForm();
+    }
+
+    function deleteCurrentMarker() {
+      const view = atlasData[currentView];
+      view.places = view.places.filter(p => p.id !== currentPlaceId);
+      saveAtlasData();
+      closeEditFormModal();
+      renderCurrentMap();
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(atlasData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'atlas-chine-2028-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetLocalChanges() {
+      localStorage.removeItem('wingchun_atlas_2028_v1');
+      atlasData = JSON.parse(JSON.stringify(DEFAULT_ATLAS_DATA));
+      renderCurrentMap();
+    }
+
+    // Initialisation au chargement
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentMap();
+    });
+  </script>
+</body>
+</html>
